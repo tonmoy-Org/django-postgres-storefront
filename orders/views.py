@@ -23,9 +23,14 @@ class OrderViewSet(viewsets.ModelViewSet):
     ordering = ['-created_at']
     
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Order.objects.none()
+    
         user = self.request.user
-        if user.is_staff:
-            return Order.objects.all()
+    
+        if not user.is_authenticated:
+            return Order.objects.none()
+    
         return Order.objects.filter(user=user)
     
     @swagger_auto_schema(

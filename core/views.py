@@ -32,7 +32,15 @@ class ProfileViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
-        return Profile.objects.filter(user=self.request.user)
+        if getattr(self, "swagger_fake_view", False):
+            return Profile.objects.none()
+    
+        user = self.request.user
+    
+        if not user.is_authenticated:
+            return Profile.objects.none()
+    
+        return Profile.objects.filter(user=user)
 
 class RegisterView(generics.CreateAPIView):
     """
